@@ -449,8 +449,8 @@ def make_pandas_DataFrame_from_csv(csv_filename, time_variable="Timestamp"):
     if len(df) != 0:
         # Convert the columns of vectors from strings to lists
         for col in df:
-            if type(df[col][0]) is str:
-                if df[col][0][0] == "{":
+            if type(df[col].iloc[0]) is str:
+                if df[col].iloc[0][0] == "{":
                     df[col] = df[col].apply(
                         lambda x: [float(y) for y in x.strip("{}").split(";")]
                     )

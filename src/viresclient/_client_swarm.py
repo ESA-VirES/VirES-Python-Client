@@ -2523,7 +2523,7 @@ class SwarmRequest(ClientRequest):
         elif len(df) > 1:
             raise RuntimeError("Unexpected server response. More than one OrbitNumber.")
         else:
-            return df["OrbitNumber"][0]
+            return df["OrbitNumber"].iloc[0]
 
     def get_model_info(self, models=None, custom_model=None, original_response=False):
         """Get model info from server.
