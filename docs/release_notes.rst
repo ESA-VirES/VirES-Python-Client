@@ -10,6 +10,9 @@ Changes from 0.16.0 to 0.17.0
 - Added new `STRxEPF <https://swarmhandbook.earth.esa.int/catalogue/SW_STRXEPF_1B>`_ product
 - Per-CHU variables in ``STR_EPF`` are given a shared ``CHU`` dimension (labelled 1, 2, 3) in xarray, and expanded to ``<var>_1``, ``<var>_2``, ``<var>_3`` in pandas with ``expand=True``
 - Minor fix for pandas 4, `PDEP-8 <https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#deprecated-inplace-keyword-for-various-methods>`_
+- Fixed ``.to_netcdf()`` (and writing the output of ``.as_xarray()`` to netCDF) failing with newer xarray versions, by storing the ``Spacecraft`` variable as a plain array again
+- Fixed :py:meth:`viresclient.AeolusRequest.print_available_collections` with ``details=False`` failing with pandas >= 2
+- netCDF file handles are now closed promptly after reading group names and history
 
 Changes from 0.15.2 to 0.16.0
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -269,12 +269,18 @@ class FileReader:
         ds = xarray.Dataset(
             coords={self._time_variable: self.get_variable(self._time_variable)}
         )
-        # Add Spacecraft variable as Categorical to save memory
+        # Add Spacecraft variable, restricted to the allowed spacecraft labels.
+        # Convert the Categorical to a plain numpy (object) array: older xarray
+        #  versions did this implicitly, but newer versions keep pandas
+        #  extension arrays, which e.g. Dataset.to_netcdf() cannot encode.
         if "Spacecraft" in self.variables:
             ds["Spacecraft"] = (
                 (self._time_variable,),
-                pandas.Categorical(
-                    self.get_variable("Spacecraft"), categories=ALLOWED_SPACECRFTS
+                numpy.asarray(
+                    pandas.Categorical(
+                        self.get_variable("Spacecraft"),
+                        categories=ALLOWED_SPACECRFTS,
+                    )
                 ),
             )
         datanames = set(self.variables) - {self._time_variable, "Spacecraft"}
@@ -616,12 +622,14 @@ class ReturnedDataFile:
             # group needs to be specified while opening
             # we iterate here over the available groups
             # TODO: what happens with groups of different sizes and attributes
-            nc = netCDF4.Dataset(self._file.name)
+            # Only read the group names here; close the handle straight away
+            with netCDF4.Dataset(self._file.name) as nc:
+                groups = list(nc.groups)
             ds = xarray.Dataset()
 
             # some datasets do not have groups
-            if nc.groups:
-                for group in nc.groups:
+            if groups:
+                for group in groups:
                     ds = ds.merge(
                         xarray.open_dataset(
                             self._file.name, group=group, engine="netcdf4"
@@ -656,10 +664,12 @@ class ReturnedDataFile:
             raise NotImplementedError("cdf to xarray dict is not supported")
         elif self.filetype == "nc":
             result_dict = {}
-            nc = netCDF4.Dataset(self._file.name)
+            # Only read the group names here; close the handle straight away
+            with netCDF4.Dataset(self._file.name) as nc:
+                groups = list(nc.groups)
             # some datasets do not have groups
-            if nc.groups:
-                for group in nc.groups:
+            if groups:
+                for group in groups:
                     ds = xarray.Dataset()
                     ds = ds.merge(
                         xarray.open_dataset(
@@ -687,8 +697,8 @@ class ReturnedDataFile:
     @property
     def sources(self):
         if self.filetype == "nc":
-            nc = netCDF4.Dataset(self._file.name)
-            json_hist = json.loads(nc.history)
+            with netCDF4.Dataset(self._file.name) as nc:
+                json_hist = json.loads(nc.history)
             sources = [
                 elem
                 for elem in zip(
