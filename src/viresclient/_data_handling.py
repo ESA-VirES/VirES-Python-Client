@@ -700,8 +700,7 @@ class ReturnedDataFile:
             with netCDF4.Dataset(self._file.name) as nc:
                 json_hist = json.loads(nc.history)
             sources = [
-                elem
-                for elem in zip(
+                *zip(
                     json_hist["inputFiles"],
                     json_hist["baselines"],
                     json_hist["software_vers"],
