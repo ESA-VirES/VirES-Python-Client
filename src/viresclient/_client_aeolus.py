@@ -301,7 +301,8 @@ class AeolusRequest(ClientRequest):
                 print("Passed collection not found")
                 return
         if not details:
-            df = df.filter("")
+            # Keep only the index (no columns)
+            df = df.filter(items=[])
         return df
 
     def set_bbox(self, bbox=None):
