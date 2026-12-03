@@ -241,6 +241,7 @@ COLLECTION_REFERENCES = {
     "STR_EPF:flattened": (
         "https://swarmhandbook.earth.esa.int/catalogue/SW_STRXEPF_1B",
     ),
+    "EFI_LP_FP": ("https://swarmhandbook.earth.esa.int/catalogue/SW_EFIx_LP_FP",),
 }
 for mission in ("SW", "OR", "CH", "CR", "CO"):
     for cadence in ("1M", "4M"):
@@ -737,6 +738,7 @@ class SwarmRequest(ClientRequest):
             *(f"SW_OPER_STR{spacecraft}EPF_1B:flattened" for spacecraft in "ABC"),
             *(f"SW_FAST_STR{spacecraft}EPF_1B:flattened" for spacecraft in "ABC"),
         ],
+        "EFI_LP_FP": [f"SW_EXTD_EFI{spacecraft}_LP_FP" for spacecraft in "ABC"],
     }
 
     OBS_COLLECTIONS = [
@@ -776,7 +778,7 @@ class SwarmRequest(ClientRequest):
         "EFI_IDM": "PT0.5S",
         "EFI_TIE": "PT0.5S",
         "EFI_TCT02": "PT0.5S",
-        "EFI_TCT16": "PT0.0625S",
+        "EFI_TCT16": "PT0.0625S",  # 16Hz
         "IBI": "PT1S",
         "TEC": "PT1S",  # Actually more complicated - non-unique samples
         "FAC": "PT1S",
@@ -834,6 +836,7 @@ class SwarmRequest(ClientRequest):
         "PC1_MAG:event_mean": "PT1M",  # irregular sampling
         "STR_EPF": "PT1S",
         "STR_EPF:flattened": "PT1S",
+        "EFI_LP_FP": "PT0.0625S",  # 16Hz
     }
 
     PRODUCT_VARIABLES = {
@@ -1565,6 +1568,13 @@ class SwarmRequest(ClientRequest):
             "EPD_T_corr",
             "Flags_EPF",
             "SensorId",
+        ],
+        "EFI_LP_FP": [
+            "Latitude_GD",
+            "Longitude_GD",
+            "Height_GD",
+            "I_FP",
+            "N_FP",
         ],
     }
 
